@@ -3,183 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Noa Ellsworth | Product engineer, site builder, creator</title>
-    <meta
-      name="description"
-      content="Noa Ellsworth builds software for startups, showreels for labels and free toolkits for learners. A ring of recent motion sites floating over a sunlit sea."
-    />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0E11'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia' font-size='17' fill='%23EEF4F6'%3EN.%3C/text%3E%3C/svg%3E"
-    />
-    <link rel="stylesheet" href="/src/sea.css" />
-    <script>
-      (function () {
-        var build = location.hash === "#build";
-        var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-        if (build) document.documentElement.dataset.boot = "build";
-        if (build || reduce) document.documentElement.classList.add("skip-intro");
-      })();
-    </script>
+    <title>Ring</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230A0E11'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="/src/ring.css" />
   </head>
   <body>
-    <header class="nav">
-      <a class="wordmark" href="#home" data-go="home">
-        <span class="wm-first">Noa</span><span class="wm-rest">&nbsp;Ellsworth.</span>
-      </a>
-      <nav class="nav-links" aria-label="Sections">
-        <a href="#home" data-go="home" aria-current="page">Home</a>
-        <span class="slash" aria-hidden="true">/</span>
-        <a href="#build" data-go="build">Build</a>
-      </nav>
-    </header>
-
-    <section id="view-home" class="view" aria-label="Home">
-      <div class="top">
-        <h1 class="sentence" id="sentence">
-          <span class="word" style="--d:.05s"><span>I</span></span>
-          <span class="word" style="--d:.085s"><span>craft</span></span>
-          <span class="word" style="--d:.12s"><span>products</span></span>
-          <span class="word" style="--d:.155s"><span>for</span></span>
-          <a class="choice" href="#build" data-go="build" data-world="build" style="--world:#3AA8D0;--on:#04121A">
-            <i class="marker"></i>
-            <span class="word" style="--d:.19s"><span>startups</span></span><sup class="sup" style="--d:.19s">01</sup><i class="bar" style="--d:.54s"></i><span class="word" style="--d:.19s"><span>,</span></span>
-          </a>
-          <br class="desk" />
-          <span class="word" style="--d:.225s"><span>showreels</span></span>
-          <span class="word" style="--d:.26s"><span>for</span></span>
-          <a class="choice" href="#home" data-world="brand" style="--world:#EEF4F6;--on:#0A0E11">
-            <i class="marker"></i>
-            <span class="word" style="--d:.295s"><span>labels</span></span><sup class="sup" style="--d:.295s">02</sup><i class="bar" style="--d:.645s"></i>
-          </a>
-          <span class="word" style="--d:.33s"><span>and</span></span>
-          <span class="word" style="--d:.365s"><span>free</span></span>
-          <span class="word" style="--d:.4s"><span>toolkits</span></span>
-          <br class="desk" />
-          <span class="word" style="--d:.435s"><span>for</span></span>
-          <a class="choice" href="#home" data-world="learn" style="--world:#9ED8E4;--on:#0E2A3B">
-            <i class="marker"></i>
-            <span class="word" style="--d:.47s"><span>learners</span></span><sup class="sup" style="--d:.47s">03</sup><i class="bar" style="--d:.82s"></i><span class="word" style="--d:.47s"><span>.</span></span>
-          </a>
-          <span class="word" style="--d:.505s"><span>Or</span></span>
-          <span class="word" style="--d:.54s"><span>just</span></span>
-          <a class="choice" href="#home" data-world="ai" style="--world:#9ED8E4;--on:#0A0E11">
-            <i class="marker"></i>
-            <span class="word" style="--d:.575s"><span>chat</span></span>
-            <span class="word" style="--d:.61s"><span>with</span></span>
-            <span class="word" style="--d:.645s"><span>Noa</span></span><sup class="sup" style="--d:.575s">04</sup><i class="bar" style="--d:.925s"></i><span class="word" style="--d:.645s"><span>.</span></span>
-          </a>
-        </h1>
-        <dl class="stats">
-          <div class="stat" style="--d:.35s"><dt>11.4M+</dt><dd>Plays</dd></div>
-          <div class="stat" style="--d:.45s"><dt>38.2K</dt><dd>Community</dd></div>
-          <div class="stat" style="--d:.55s"><dt>24.9K</dt><dd>Members</dd></div>
-        </dl>
-      </div>
-      <div class="frame is-open" id="frame">
-        <div class="scene" data-depth="10">
-          <img id="sea-still" alt="" />
-          <video id="sea" muted loop playsinline preload="none"></video>
-          <div class="scene-grain"></div>
-        </div>
-        <div class="petals back" id="petals-back" data-depth="22"></div>
-        <div class="wall" id="wall">
-          <div class="lens" id="lens">
-            <div class="ring" id="ring"></div>
-          </div>
-        </div>
-        <div class="mist-wrap" data-depth="34"><div class="mist"></div></div>
-        <div class="petals front" id="petals-front" data-depth="48"></div>
-        <div class="motes" id="motes" data-depth="40"></div>
-      </div>
-    </section>
-
-    <section id="view-build" class="view" aria-label="Build">
-      <div class="build-panel">
-        <div class="scene build-scene" data-depth="10">
-          <img id="sea-still-b" alt="" />
-          <video id="sea-b" muted loop playsinline preload="none"></video>
-          <div class="scene-grain"></div>
-        </div>
-        <div class="petals" id="petals-build" data-depth="22"></div>
-        <h2 class="headline">
-          <span class="word" style="--i:0"><span>I</span></span>
-          <span class="word" style="--i:1"><span>take</span></span>
-          <span class="word" style="--i:2"><span>startups</span></span>
-          <br />
-          <span class="word" style="--i:3"><span>from</span></span>
-          <span class="word" style="--i:4"><span>sketch</span></span>
-          <span class="word" style="--i:5"><span>to</span></span>
-          <span class="word" style="--i:6"><span>ship.</span></span>
-        </h2>
-        <p class="vh">Build: software for startups</p>
-        <div class="brief">
-          <p class="kicker">Share what you're creating</p>
-          <p class="brief-line">
-            I'm creating
-            <input id="what" class="blank" style="--ch:23" placeholder="a booking app for gyms" aria-label="What you are creating" />
-            <br class="desk" />
-            for
-            <input id="who" class="blank" style="--ch:17" placeholder="coaches in Porto" aria-label="Who it is for" />, and I want it
-            <br class="desk" />
-            <span class="when" role="radiogroup" aria-label="Timeline">
-              <button type="button" role="radio" aria-checked="true" data-when="in 6 weeks">in 6 weeks<i class="hi"></i></button><span class="sep"> </span><button type="button" role="radio" aria-checked="false" data-when="by next May">by next May<i class="hi"></i></button><span class="sep"> / </span><button type="button" role="radio" aria-checked="false" data-when="when it's ready">when it's ready<i class="hi"></i></button>
-            </span>.
-          </p>
-          <p class="kicker">Goes to me@noaellsworth.com. Noa replies, always.</p>
-          <div class="actions">
-            <button class="ghost" id="copy-btn" type="button" aria-label="Copy this brief">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
-            </button>
-            <button class="ghost" id="share-btn" type="button" aria-label="Share this brief">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><path d="M12 4.5A7.5 7.5 0 0 1 19.5 12" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="19.5" cy="12" r="1.5" fill="currentColor"/></svg>
-            </button>
-            <button class="send" id="send" type="button">Send to Noa ↗</button>
-            <span class="copied" id="copied" aria-live="polite"></span>
-          </div>
-        </div>
-      </div>
-      <div class="worked">
-        <p class="kicker">Worked at</p>
-        <div class="logos">
-          <span class="logo">
-            <svg viewBox="0 0 42 18" aria-hidden="true"><path d="M1 11C7 3 12 16 21 8s13-6 20 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-            Fernway
-          </span>
-          <span class="logo">
-            <svg viewBox="0 0 42 18" aria-hidden="true"><path d="M1 15 14 3l7 8 7-6 13 10" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>
-            Quill Labs
-          </span>
-        </div>
-      </div>
-    </section>
-
-    <div class="loader" id="loader">
-      <p class="fly" id="fly">
-        <span class="mask"><span style="--ld:.1s">N</span></span><span class="mask"><span style="--ld:.18s">o</span></span><span class="mask"><span style="--ld:.26s">a</span></span><span class="mask"><span class="dot" style="--ld:.34s">.</span></span>
-      </p>
-      <button class="skip" id="skip" type="button" aria-label="Skip intro">↗</button>
-      <div class="loader-status">
-        <p class="caption" id="caption"></p>
-        <div class="odo-mask">
-          <div class="odometer" id="odo" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Loading sites"></div>
-        </div>
+    <div class="scene" id="scene">
+      <img id="sea-still" alt="" />
+      <video id="sea" muted loop playsinline preload="none"></video>
+    </div>
+    <div class="wall" id="wall">
+      <div class="lens" id="lens">
+        <div class="ring" id="ring"></div>
       </div>
     </div>
-
-    <div class="preview" id="preview">
-      <div class="preview-in">
-        <div class="preview-media" id="preview-media">
-          <video id="preview-video" muted loop playsinline preload="none"></video>
-        </div>
-        <div class="preview-ask"><p>Ask me anything<span class="caret"></span></p></div>
-        <div class="preview-meta">
-          <p class="preview-kicker"><i id="preview-swatch"></i><span id="preview-kicker"></span></p>
-          <p class="preview-blurb" id="preview-blurb"></p>
-        </div>
-      </div>
-    </div>
-
     <script type="module" src="/src/ring.js"></script>
   </body>
 </html>

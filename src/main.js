@@ -27,12 +27,41 @@ const nameButton = document.querySelector(".name");
 const orbit = document.getElementById("orbit");
 let orbitOpen = false;
 let orbitHandle = null;
+let orbitModule = null;
 let beginDissolve = () => {};
 let reformPortrait = () => {};
 
+function loadOrbit() {
+  orbitModule ??= import("./orbit.js");
+  return orbitModule;
+}
+
 portfolio.addEventListener("click", () => {
-  if (page.dataset.phase !== "ready") return;
-  window.location.assign(`${import.meta.env.BASE_URL}ring.html`);
+  if (orbitOpen || page.dataset.phase !== "ready") return;
+  orbitOpen = true;
+  portfolio.setAttribute("aria-pressed", "true");
+  orbit.hidden = false;
+  const pending = {};
+  orbitHandle = pending;
+  loadOrbit()
+    .then(({ mountSurround }) => {
+      if (orbitHandle !== pending) return;
+      orbitHandle = mountSurround(orbit, {
+        onSurrounded() {
+          page.dataset.view = "cards";
+        },
+        onAppeared() {
+          beginDissolve();
+        },
+      });
+    })
+    .catch(() => {
+      if (orbitHandle !== pending) return;
+      orbitHandle = null;
+      orbitOpen = false;
+      portfolio.removeAttribute("aria-pressed");
+      orbit.hidden = true;
+    });
 });
 nameButton.addEventListener("click", () => {
   if (!orbitOpen) return;
@@ -298,6 +327,7 @@ function pointsMaterial(uniforms, vertexShader, fragmentShader) {
 }
 
 function startScene(cloud) {
+  loadOrbit().then((mod) => mod.prefetchCovers?.());
   const renderer = new WebGLRenderer({
     antialias: false,
     powerPreference: "high-performance",
