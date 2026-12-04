@@ -3,7 +3,8 @@ import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
-const base = process.env.GITHUB_PAGES ? "/portfolio/" : "/";
+const pagesRepo = process.env.PAGES_BASE || "portfolio2";
+const base = process.env.GITHUB_PAGES ? `/${pagesRepo}/` : "/";
 
 export default defineConfig({
   base,
