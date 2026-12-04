@@ -1,6 +1,6 @@
 # Xinyuan Lan
 
-A full-screen portrait drawn from a precomputed cloud of small glowing dots. Dots leave a ring and arc into place, a band of light crosses the portrait once, and the head turns to follow the cursor light. Case-study pages stay at their original full-resolution images.
+A full-screen portrait drawn from a precomputed cloud of small glowing dots. Dots leave a ring and arc into place, a band of light crosses the portrait once, and the head turns to follow the cursor light. Portfolio opens a ring of motion sites over a sunlit sea.
 
 ## Run it
 

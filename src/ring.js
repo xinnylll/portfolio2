@@ -52,8 +52,8 @@ seaStill.addEventListener("error", () => {
   seaStill.src = SEA_STILL;
 });
 
-const cards = Array.from({ length: N }, (_, slot) => makeCard(slot));
 let loaded = 0;
+const cards = Array.from({ length: N }, (_, slot) => makeCard(slot));
 let revealed = false;
 let introDone = false;
 let formLock = false;
@@ -64,6 +64,7 @@ let revealAt = 0;
 let rotTarget = 0;
 const rot = { x: 0, v: 0 };
 let hoverEase = 1;
+let videoLead = null;
 let overCard = false;
 let pointerX = -1;
 let pointerY = -1;
@@ -275,7 +276,7 @@ function tick(now) {
 
   if (!reduce.matches) {
     if (!formLock) formation = clamp((now - started) / 2600, 0, 1);
-    if (!revealed && formation >= 1 && loaded >= N) reveal();
+    if (!revealed && formation >= 1) reveal();
     if (revealed) {
       const u = clamp((now - revealAt) / 1900, 0, 1);
       expansion = easeExpand(u);
@@ -331,11 +332,14 @@ function layout() {
   ring.style.transform = `translate3d(${introX}px, ${introOffset}px, 0) rotateZ(${roll}deg) rotateX(${tilt}deg) scale3d(${A}, ${A}, ${A})`;
 
   const spin = introDone ? rot.x : 0;
+  let lead = null;
+  let leadGap = 99;
   for (let slot = 0; slot < N; slot += 1) {
     const card = cards[slot];
     const siteAt = siteIndex(slot, spin);
     if (card.shown !== siteAt) mountSite(card, siteAt);
     const angle = slotAngle(slot, rot.x);
+    card.angle = angle;
     const placed = placeCard(angle, formation, radius);
     const hidden =
       placed.z * Math.cos(tiltRad) >= perspective - 70 || (introDone && Math.abs(angle) > 96);
@@ -350,8 +354,18 @@ function layout() {
       card.targetTz = 0;
     }
     follow(card);
-    syncVideo(card, angle);
+    const gap = Math.abs(angle);
+    if (!hidden && gap < leadGap) {
+      lead = card;
+      leadGap = gap;
+    }
   }
+  const canPlay = introDone && !reduce.matches && document.visibilityState === "visible";
+  if (!canPlay || !lead) videoLead = null;
+  else if (videoLead !== lead && (!videoLead || videoLead.el.style.visibility === "hidden" || Math.abs(videoLead.angle) > 50)) {
+    videoLead = leadGap <= 36 ? lead : null;
+  }
+  for (const card of cards) syncVideo(card, card === videoLead);
 }
 
 function mountSite(card, index) {
@@ -360,6 +374,7 @@ function mountSite(card, index) {
   card.shown = index;
   card.site = site;
   card.armed = false;
+  card.wants = false;
   card.video.pause();
   card.video.classList.remove("on");
   card.video.removeAttribute("src");
@@ -393,21 +408,20 @@ function follow(card) {
   card.tilt.style.transform = `rotateX(${card.rx.x}deg) rotateY(${card.ry.x}deg) translateZ(${card.tz.x}px)`;
 }
 
-function syncVideo(card, angle) {
-  const play =
-    formation > 0.5 &&
-    Math.abs(angle) <= 78 &&
-    document.visibilityState === "visible" &&
-    !reduce.matches;
+function syncVideo(card, play) {
+  if (card.wants === play) return;
+  card.wants = play;
   if (!play) {
-    if (!card.video.paused) card.video.pause();
+    if (!card.armed) return;
+    card.video.pause();
+    card.video.removeAttribute("src");
+    card.video.load();
+    card.video.classList.remove("on");
+    card.armed = false;
     return;
   }
-  if (!card.armed) {
-    card.armed = true;
-    card.video.src = card.site.video;
-    card.video.load();
-  }
+  card.armed = true;
+  card.video.src = card.site.video;
   card.video.play().catch(() => {});
 }
 
