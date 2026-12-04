@@ -1,6 +1,6 @@
 # Xinyuan Lan
 
-A full-screen portrait drawn from a precomputed cloud of small glowing dots. Dots leave a ring and arc into place, a band of light crosses the portrait once, and the head turns to follow the cursor light. Portfolio opens a second portrait, Noa Ellsworth, drawn from 66,000 dots.
+A full-screen portrait drawn from a precomputed cloud of small glowing dots. Dots leave a ring and arc into place, a band of light crosses the portrait once, and the head turns to follow the cursor light. Portfolio opens a ring of motion sites floating over a sunlit sea.
 
 ## Run it
 

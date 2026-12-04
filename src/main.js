@@ -32,7 +32,7 @@ let reformPortrait = () => {};
 
 portfolio.addEventListener("click", () => {
   if (page.dataset.phase !== "ready") return;
-  window.location.assign(`${import.meta.env.BASE_URL}noa.html`);
+  window.location.assign(`${import.meta.env.BASE_URL}ring.html`);
 });
 nameButton.addEventListener("click", () => {
   if (!orbitOpen) return;

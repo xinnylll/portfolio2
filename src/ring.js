@@ -4,9 +4,34 @@ const SEA_STILL = `${CF}hf_20261111_224417_17e8d78c-9384-4a50-93b4-92510f1957db.
 const SEA_VIDEO = `${CF}hf_20261111_232613_bf108dd9-dc98-4729-9163-748475f20b61.mp4`;
 
 const WORLDS = {
-  build: { label: "BUILD", color: "#3AA8D0", on: "#04121A" },
-  brand: { label: "BRAND", color: "#EEF4F6", on: "#0A0E11" },
-  learn: { label: "LEARN", color: "#9ED8E4", on: "#0E2A3B" },
+  build: {
+    label: "BUILD",
+    color: "#3AA8D0",
+    on: "#04121A",
+    blurb: "Software for startups, from first sketch to a shipped product.",
+    preview: 1,
+  },
+  brand: {
+    label: "BRAND",
+    color: "#EEF4F6",
+    on: "#0A0E11",
+    blurb: "Showreels and launch sites for labels that want to move.",
+    preview: 0,
+  },
+  learn: {
+    label: "LEARN",
+    color: "#9ED8E4",
+    on: "#0E2A3B",
+    blurb: "Free toolkits and breakdowns for learners, one site at a time.",
+    preview: 8,
+  },
+  ai: {
+    label: "NOA'S ASSISTANT",
+    color: "#9ED8E4",
+    on: "#0A0E11",
+    blurb: "Answers about projects, rates and timelines, in Noa's own words.",
+    ask: true,
+  },
 };
 
 const SITES = [
@@ -36,37 +61,124 @@ const SITES = [
   world,
 }));
 
+const BACK = [
+  [4, 14, 9, 29, 0],
+  [14, 4, 7, 34, -12],
+  [24, 26, 8, 31, -21],
+  [36, 10, 6, 37, -5],
+  [46, 30, 9, 27, -16],
+  [56, 6, 7, 33, -27],
+  [66, 20, 8, 30, -9],
+  [76, 2, 6, 36, -24],
+  [86, 24, 9, 28, -3],
+  [94, 12, 7, 35, -18],
+  [30, 44, 6, 39, -31],
+  [60, 40, 7, 32, -13],
+];
+const FRONT = [
+  [10, 50, 14, 23, -6],
+  [40, 62, 12, 26, -19],
+  [70, 56, 16, 21, -11],
+  [88, 46, 13, 24, -2],
+  [52, 70, 11, 28, -23],
+];
+const FRONT_COLORS = ["#D6EEF3", "#FFFFFF", "#FFFFFF", "#D6EEF3", "#D6EEF3"];
+const MOTES = [
+  [8, 62, 10, 14, -2],
+  [18, 40, 6, 18, -9],
+  [27, 70, 14, 16, -5],
+  [36, 52, 8, 20, -13],
+  [44, 30, 5, 17, -3],
+  [53, 66, 12, 15, -11],
+  [61, 44, 7, 19, -7],
+  [69, 74, 16, 14, -1],
+  [77, 36, 6, 21, -15],
+  [85, 58, 11, 16, -8],
+  [92, 46, 7, 18, -4],
+  [13, 82, 9, 22, -17],
+  [48, 84, 13, 17, -6],
+  [72, 22, 5, 23, -19],
+];
+
 const N = SITES.length;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const fine = matchMedia("(pointer: fine)");
 const easeExpand = cubicBezier(0.5, 0, 0.15, 1);
+const easeMain = cubicBezier(0.22, 1, 0.36, 1);
 
-const scene = document.getElementById("scene");
-const seaStill = document.getElementById("sea-still");
-const sea = document.getElementById("sea");
+const frame = document.getElementById("frame");
 const wall = document.getElementById("wall");
 const lens = document.getElementById("lens");
 const ring = document.getElementById("ring");
+const sea = document.getElementById("sea");
+const seaBuild = document.getElementById("sea-b");
+const loader = document.getElementById("loader");
+const fly = document.getElementById("fly");
+const caption = document.getElementById("caption");
+const odo = document.getElementById("odo");
+const sentence = document.getElementById("sentence");
+const viewHome = document.getElementById("view-home");
+const viewBuild = document.getElementById("view-build");
+const preview = document.getElementById("preview");
+const previewIn = preview.querySelector(".preview-in");
+const previewMedia = document.getElementById("preview-media");
+const previewVideo = document.getElementById("preview-video");
+const previewKicker = document.getElementById("preview-kicker");
+const previewBlurb = document.getElementById("preview-blurb");
+const previewSwatch = document.getElementById("preview-swatch");
 
-seaStill.src = proxied(SEA_STILL, 2048);
-seaStill.addEventListener("error", () => {
-  seaStill.src = SEA_STILL;
+const digits = [0, 1, 2].map(() => {
+  const dig = document.createElement("span");
+  dig.className = "dig";
+  const strip = document.createElement("span");
+  for (let n = 0; n < 10; n += 1) {
+    const item = document.createElement("i");
+    item.textContent = String(n);
+    strip.appendChild(item);
+  }
+  dig.appendChild(strip);
+  odo.appendChild(dig);
+  return dig;
 });
+const pctMark = document.createElement("span");
+pctMark.className = "pct";
+pctMark.textContent = "%";
+odo.appendChild(pctMark);
+
+loadStill(document.getElementById("sea-still"));
+loadStill(document.getElementById("sea-still-b"));
+sea.addEventListener("playing", () => sea.classList.add("on"));
+seaBuild.addEventListener("playing", () => seaBuild.classList.add("on"));
+previewVideo.addEventListener("playing", () => previewVideo.classList.add("on"));
+
+addPetals(document.getElementById("petals-back"), BACK, (index) => (index % 2 ? "#D6EEF3" : "#FFFFFF"));
+addPetals(document.getElementById("petals-front"), FRONT, (index) => FRONT_COLORS[index]);
+addPetals(document.getElementById("petals-build"), BACK, (index) => (index % 2 ? "#D6EEF3" : "#FFFFFF"));
+addPetals(document.getElementById("petals-build"), FRONT, (index) => FRONT_COLORS[index]);
+addMotes(document.getElementById("motes"));
 
 const cards = Array.from({ length: N }, (_, slot) => makeCard(slot));
 let loaded = 0;
+let forced = false;
 let revealed = false;
+let entered = false;
 let introDone = false;
+let skipped = false;
 let formLock = false;
 let formation = 0;
 let expansion = 0;
+let current = "home";
+let focusWorld = "";
 const started = performance.now();
 let revealAt = 0;
 let rotTarget = 0;
 const rot = { x: 0, v: 0 };
 let hoverEase = 1;
 let overCard = false;
-let pointerX = -1;
-let pointerY = -1;
+let pointerX = innerWidth * 0.5;
+let pointerY = innerHeight * 0.42;
+let pointerNX = 0;
+let pointerNY = 0;
 let frameCount = 0;
 let dragging = false;
 let dragMoved = false;
@@ -74,33 +186,131 @@ let dragX = 0;
 let dragY = 0;
 let dragRot = 0;
 let blockClickUntil = 0;
+let shownPct = 0;
+let pctFrom = 0;
+let pctGoal = 0;
+let pctStart = started;
+let flipX = false;
+let flipY = false;
+const parallax = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } };
+const previewPos = { x: { x: 0, v: 0 }, y: { x: 0, v: 0 } };
 
-sea.addEventListener("playing", () => sea.classList.add("on"));
-
-if (reduce.matches) skip();
-reduce.addEventListener("change", () => {
-  if (reduce.matches) skip();
+document.querySelectorAll(".blank").forEach((input) => {
+  input.addEventListener("input", () => {
+    input.style.setProperty("--ch", String(Math.max(input.placeholder.length, input.value.length)));
+  });
 });
 
-setTimeout(() => {
-  formLock = true;
-  formation = 1;
-  if (!revealed) reveal();
-}, 9000);
+document.querySelectorAll(".when button").forEach((button) => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".when button").forEach((other) => {
+      other.setAttribute("aria-checked", other === button ? "true" : "false");
+    });
+  });
+});
 
+document.getElementById("copy-btn").addEventListener("click", async () => {
+  const note = document.getElementById("copied");
+  try {
+    await navigator.clipboard.writeText(briefSentence());
+    note.textContent = "Brief copied";
+    setTimeout(() => {
+      if (note.textContent === "Brief copied") note.textContent = "";
+    }, 1600);
+  } catch {
+    note.textContent = "";
+  }
+});
+
+document.getElementById("share-btn").addEventListener("click", async () => {
+  const text = briefSentence();
+  if (navigator.share) {
+    try {
+      await navigator.share({ text });
+      return;
+    } catch {
+      /* fall through to copy */
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    /* ignore */
+  }
+});
+
+const send = document.getElementById("send");
+send.addEventListener("click", () => {
+  const href = `mailto:me@noaellsworth.com?subject=${encodeURIComponent("A new brief")}&body=${encodeURIComponent(mailBody())}`;
+  window.location.href = href;
+});
+send.addEventListener("pointermove", (event) => {
+  if (!fine.matches || reduce.matches) return;
+  const box = send.getBoundingClientRect();
+  const x = event.clientX - (box.left + box.width / 2);
+  const y = event.clientY - (box.top + box.height / 2);
+  send.style.transform = `translate(${x * 0.3}px, ${y * 0.4}px)`;
+});
+send.addEventListener("pointerleave", () => {
+  send.style.transform = "";
+});
+
+document.querySelectorAll(".nav a, .wordmark").forEach((link) => {
+  link.addEventListener("click", (event) => {
+    event.preventDefault();
+    show(link.dataset.go);
+  });
+});
+
+document.querySelectorAll(".choice").forEach((choice) => {
+  choice.addEventListener("click", (event) => {
+    event.preventDefault();
+    if (choice.dataset.go === "build") show("build");
+  });
+});
+
+sentence.addEventListener("pointerover", (event) => {
+  const choice = event.target.closest(".choice");
+  if (!choice || !entered) return;
+  pointerX = event.clientX;
+  pointerY = event.clientY;
+  setHover(choice);
+});
+sentence.addEventListener("pointerleave", (event) => {
+  if (!sentence.contains(event.relatedTarget)) clearHover();
+});
+
+document.getElementById("skip").addEventListener("click", () => skip());
 window.addEventListener("keydown", (event) => {
-  if (event.key === "Escape" || event.key === "Tab") skip();
+  if ((event.key === "Escape" || event.key === "Tab") && !introDone) skip();
+});
+window.addEventListener("popstate", () => {
+  show(location.hash === "#build" ? "build" : "home", { pop: true });
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    sea.pause();
+    seaBuild.pause();
+    previewVideo.pause();
+    return;
+  }
+  playSea(current);
 });
 
 window.addEventListener("pointermove", (event) => {
   pointerX = event.clientX;
   pointerY = event.clientY;
+  if (!fine.matches || reduce.matches) return;
+  pointerNX = (event.clientX / innerWidth) * 2 - 1;
+  pointerNY = (event.clientY / innerHeight) * 2 - 1;
 });
 
 window.addEventListener(
   "wheel",
   (event) => {
+    if (document.body.dataset.view === "build") return;
     if (event.ctrlKey || event.metaKey) return;
+    if (event.target.closest("input, textarea, select")) return;
     event.preventDefault();
     if (!introDone) return;
     let delta = Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
@@ -114,7 +324,7 @@ window.addEventListener(
 wall.addEventListener("pointerdown", (event) => {
   if (!introDone) return;
   if (event.pointerType === "mouse" && event.button !== 0) return;
-  if (event.pointerType === "touch" && event.target.closest(".card")) return;
+  if (event.pointerType === "touch" && event.target.closest(".card, input, button")) return;
   dragging = true;
   dragMoved = false;
   dragX = event.clientX;
@@ -123,7 +333,6 @@ wall.addEventListener("pointerdown", (event) => {
   wall.classList.add("grabbing");
   wall.setPointerCapture(event.pointerId);
 });
-
 wall.addEventListener("pointermove", (event) => {
   if (!dragging) return;
   const dx = event.clientX - dragX;
@@ -132,130 +341,221 @@ wall.addEventListener("pointermove", (event) => {
   const delta = Math.abs(dx) >= Math.abs(dy) ? dx : dy;
   rotTarget = dragRot + 0.2 * delta;
 });
-
 wall.addEventListener("pointerup", endDrag);
 wall.addEventListener("pointercancel", endDrag);
 
+if (document.documentElement.classList.contains("skip-intro")) skip();
+show(location.hash === "#build" ? "build" : "home", { initial: true });
+if (!skipped) {
+  requestAnimationFrame(() => document.documentElement.classList.add("is-booted"));
+  typeCaption();
+  setTimeout(() => {
+    forced = true;
+    formLock = true;
+    formation = 1;
+  }, 9000);
+}
+reduce.addEventListener("change", () => {
+  if (reduce.matches) skip();
+});
 requestAnimationFrame(tick);
 
-function makeCard(slot) {
-  const site = SITES[siteIndex(slot, 0)];
-  const world = WORLDS[site.world];
-  const width = Math.round(160 * (site.w / site.h));
-  const anchor = document.createElement("a");
-  anchor.className = "card";
-  anchor.href = `https://motionsites.ai/?prompt=${site.slug}`;
-  anchor.target = "_blank";
-  anchor.rel = "noopener";
-  anchor.ariaLabel = site.title;
-  anchor.style.width = `${width}px`;
-  anchor.style.left = `${-width / 2}px`;
-  anchor.style.setProperty("--world", world.color);
-  anchor.style.setProperty("--on", world.on);
-  anchor.innerHTML = `
-    <div class="tilt">
-      <div class="frame"></div>
-      <div class="face">
-        <img alt="" draggable="false" />
-        <video muted loop playsinline preload="none"></video>
-        <span class="chip"><i></i><span class="num">No. ${String(SITES.indexOf(site) + 1).padStart(2, "0")}</span></span>
-        <span class="label">
-          <span class="world">${world.label}</span>
-          <span class="title">${site.title}</span>
-          <span class="arrow">↗</span>
-        </span>
-      </div>
-    </div>`;
-  const image = anchor.querySelector("img");
-  const video = anchor.querySelector("video");
-  watchPoster(image, site.poster);
-  anchor.addEventListener("click", (event) => {
-    if (performance.now() < blockClickUntil) {
-      event.preventDefault();
-      event.stopPropagation();
-    }
+function show(view, options = {}) {
+  current = view;
+  document.body.dataset.view = view;
+  document.querySelectorAll(".nav-links a").forEach((link) => {
+    if (link.dataset.go === view) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
   });
-  anchor.addEventListener("pointermove", (event) => {
-    if (!matchMedia("(pointer: fine)").matches || reduce.matches) return;
-    const box = anchor.querySelector(".face").getBoundingClientRect();
-    const x = (event.clientX - box.left) / box.width - 0.5;
-    const y = (event.clientY - box.top) / box.height - 0.5;
-    card.targetRy = 24 * x;
-    card.targetRx = -20 * y;
-    card.targetTz = 45;
-  });
-  anchor.addEventListener("pointerleave", () => {
-    card.targetRx = 0;
-    card.targetRy = 0;
-    card.targetTz = 0;
-  });
-  video.addEventListener("playing", () => video.classList.add("on"));
-  const card = {
-    el: anchor,
-    tilt: anchor.querySelector(".tilt"),
-    face: anchor.querySelector(".face"),
-    video,
-    site,
-    shown: SITES.indexOf(site),
-    armed: false,
-    targetRx: 0,
-    targetRy: 0,
-    targetTz: 0,
-    rx: { x: 0, v: 0 },
-    ry: { x: 0, v: 0 },
-    tz: { x: 0, v: 0 },
-  };
-  ring.appendChild(anchor);
-  return card;
+  const hash = view === "build" ? "#build" : "#home";
+  if (!options.pop) {
+    if (options.initial) history.replaceState({ view }, "", hash);
+    else history.pushState({ view }, "", hash);
+  }
+  if (!options.initial) {
+    const pane = view === "build" ? viewBuild : viewHome;
+    pane.classList.remove("is-fade");
+    void pane.offsetWidth;
+    pane.classList.add("is-fade");
+    window.scrollTo(0, 0);
+  }
+  if (view === "build") {
+    viewBuild.classList.remove("is-in");
+    void viewBuild.offsetWidth;
+    viewBuild.classList.add("is-in");
+  } else {
+    clearHover();
+  }
+  playSea(view);
 }
 
-function watchPoster(image, source) {
-  let settled = false;
-  const finish = () => {
-    if (settled) return;
-    settled = true;
-    loaded += 1;
-  };
-  image.addEventListener("load", finish);
-  image.addEventListener("error", () => {
-    if (!image.dataset.fallback) {
-      image.dataset.fallback = "1";
-      image.src = source;
-      return;
+function setHover(choice) {
+  const key = choice.dataset.world;
+  const world = WORLDS[key];
+  sentence.classList.add("is-hover");
+  sentence.querySelectorAll(".choice").forEach((el) => el.classList.toggle("is-active", el === choice));
+  focusWorld = world.ask ? "" : key;
+  if (focusWorld) viewHome.dataset.focus = focusWorld;
+  else delete viewHome.dataset.focus;
+  preview.classList.toggle("is-ask", !!world.ask);
+  previewKicker.textContent = world.ask ? world.label : `${world.label} · ${SITES[world.preview].title.toUpperCase()}`;
+  previewBlurb.textContent = world.blurb;
+  previewSwatch.style.background = world.color;
+  if (world.ask || reduce.matches) {
+    previewVideo.pause();
+  } else {
+    const site = SITES[world.preview];
+    const poster = proxied(site.poster, 720);
+    previewMedia.style.backgroundImage = `url("${poster}")`;
+    previewVideo.poster = poster;
+    if (previewVideo.dataset.key !== key) {
+      previewVideo.dataset.key = key;
+      previewVideo.classList.remove("on");
+      previewVideo.src = site.video;
     }
-    finish();
-  });
-  image.src = proxied(source, 720);
-  if (image.complete && image.naturalWidth > 0) finish();
+    previewVideo.play().catch(() => {});
+  }
+  if (!preview.classList.contains("on")) {
+    const spot = previewSpot(pointerX, pointerY);
+    previewPos.x.x = spot.x;
+    previewPos.y.x = spot.y;
+    previewPos.x.v = 0;
+    previewPos.y.v = 0;
+    preview.style.transform = `translate(${spot.x}px, ${spot.y}px)`;
+  }
+  preview.classList.add("on");
 }
 
-function proxied(url, width) {
-  return `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(url)}&w=${width}&q=85`;
+function clearHover() {
+  sentence.classList.remove("is-hover");
+  sentence.querySelectorAll(".choice").forEach((el) => el.classList.remove("is-active"));
+  focusWorld = "";
+  delete viewHome.dataset.focus;
+  preview.classList.remove("on");
+  previewVideo.pause();
+}
+
+function previewSpot(px, py) {
+  const width = 260;
+  const height = previewIn.getBoundingClientRect().height || 240;
+  const above = py - 22 - height;
+  if (flipY) {
+    if (above > 36) flipY = false;
+  } else if (above < 12) flipY = true;
+  if (flipX) {
+    if (px + 18 + width < innerWidth - 36) flipX = false;
+  } else if (px + 18 + width > innerWidth - 12) flipX = true;
+  let left = flipX ? px - 18 - width : px + 18;
+  let top = flipY ? py + 22 : above;
+  left = clamp(left, 12, innerWidth - 12 - width);
+  top = clamp(top, 12, innerHeight - 12 - height);
+  previewIn.style.transformOrigin = `${flipY ? "top" : "bottom"} ${flipX ? "right" : "left"}`;
+  return { x: left, y: top };
+}
+
+function briefSentence() {
+  const what = document.getElementById("what");
+  const who = document.getElementById("who");
+  const when = document.querySelector('.when button[aria-checked="true"]').dataset.when;
+  return `I'm creating ${what.value.trim() || what.placeholder} for ${who.value.trim() || who.placeholder}, and I want it ${when}.`;
+}
+
+function mailBody() {
+  const what = document.getElementById("what");
+  const who = document.getElementById("who");
+  const when = document.querySelector('.when button[aria-checked="true"]').dataset.when;
+  return `Hi Noa, I'm creating ${what.value.trim() || what.placeholder} for ${who.value.trim() || who.placeholder}, and I want it ${when}. Could we talk?`;
+}
+
+function typeCaption() {
+  const text = "LOADING SITES";
+  let index = 0;
+  setTimeout(function step() {
+    if (skipped) return;
+    caption.textContent = text.slice(0, index);
+    index += 1;
+    if (index <= text.length) setTimeout(step, 45);
+  }, 350);
 }
 
 function reveal() {
   if (revealed) return;
   revealed = true;
   revealAt = performance.now();
-  scene.classList.add("show");
-  if (reduce.matches) return;
-  if (!sea.src) sea.src = SEA_VIDEO;
-  sea.play().catch(() => {});
+  document.documentElement.classList.add("is-revealed");
+  frame.classList.remove("is-open");
+  frame.classList.add("is-live");
+  const onClip = (event) => {
+    if (event.propertyName !== "clip-path") return;
+    frame.classList.add("is-clipped");
+    frame.removeEventListener("transitionend", onClip);
+  };
+  frame.addEventListener("transitionend", onClip);
+  loader.classList.add("out");
+  setTimeout(() => loader.remove(), 1000);
+  detachFly();
+  if (!reduce.matches && current === "home") playSea("home");
+}
+
+function detachFly() {
+  if (!fly.isConnected) return;
+  const word = document.querySelector(".wm-first");
+  const from = fly.getBoundingClientRect();
+  const to = word.getBoundingClientRect();
+  const scale = parseFloat(getComputedStyle(word).fontSize) / parseFloat(getComputedStyle(fly).fontSize) || 1;
+  const dx = to.left - from.left;
+  const dy = to.top - from.top;
+  fly.style.position = "fixed";
+  fly.style.left = `${from.left}px`;
+  fly.style.top = `${from.top}px`;
+  fly.style.zIndex = "140";
+  document.body.appendChild(fly);
+  fly.style.transformOrigin = "top left";
+  requestAnimationFrame(() => {
+    fly.style.transition = "transform 1.3s cubic-bezier(.65,0,.35,1)";
+    fly.style.transform = `translate(${dx}px, ${dy}px) scale(${scale})`;
+    const dot = fly.querySelector(".dot");
+    dot.style.transition = "opacity .5s linear";
+    dot.style.opacity = "0";
+  });
+  fly.addEventListener("transitionend", (event) => {
+    if (event.propertyName !== "transform") return;
+    document.documentElement.classList.add("is-landed");
+    fly.remove();
+  });
 }
 
 function skip() {
+  if (introDone) return;
+  skipped = true;
   formLock = true;
   formation = 1;
   expansion = 1;
   introDone = true;
-  revealAt = performance.now() - 1900;
-  document.documentElement.dataset.phase = "open";
-  scene.classList.add("show");
-  if (!reduce.matches) {
-    if (!sea.src) sea.src = SEA_VIDEO;
-    sea.play().catch(() => {});
-  }
   revealed = true;
+  entered = true;
+  revealAt = performance.now() - 2000;
+  document.documentElement.classList.add("is-revealed", "is-landed", "is-entered", "is-ready");
+  frame.classList.remove("is-open");
+  frame.classList.add("is-live", "is-clipped");
+  loader.remove();
+  fly.remove();
+  playSea(document.body.dataset.view || "home");
+}
+
+function playSea(view) {
+  [
+    ["home", sea],
+    ["build", seaBuild],
+  ].forEach(([name, video]) => {
+    const active = name === view && !reduce.matches && !document.hidden && (name === "build" || revealed || skipped);
+    if (!active) {
+      video.pause();
+      return;
+    }
+    if (!video.getAttribute("src")) video.src = SEA_VIDEO;
+    video.play().catch(() => {});
+  });
 }
 
 function endDrag(event) {
@@ -273,62 +573,114 @@ function tick(now) {
   const k = Math.min(dt / 16.67, 3);
   const step = dt / 1000;
 
-  if (!reduce.matches) {
+  if (!skipped && !reduce.matches) {
     if (!formLock) formation = clamp((now - started) / 2600, 0, 1);
-    if (!revealed && formation >= 1 && loaded >= N) reveal();
+    if (!revealed && formation >= 1 && (loaded >= N || forced)) reveal();
     if (revealed) {
       const u = clamp((now - revealAt) / 1900, 0, 1);
       expansion = easeExpand(u);
-      introDone = u >= 1;
+      if (u >= 1) introDone = true;
     }
+  }
+  if (revealed && !entered && (skipped || now - revealAt >= 1050)) {
+    entered = true;
+    document.documentElement.classList.add("is-entered");
+  }
+  if (introDone) document.documentElement.classList.add("is-ready");
+
+  const goal = forced || loaded >= N ? 100 : (loaded / N) * 100;
+  if (goal !== pctGoal) {
+    pctFrom = shownPct;
+    pctGoal = goal;
+    pctStart = now;
+  }
+  if (odo.isConnected) {
+    const tween = easeMain(clamp((now - pctStart) / 650, 0, 1));
+    shownPct = pctFrom + (pctGoal - pctFrom) * tween;
+    paintOdo(Math.round(shownPct));
   }
 
   frameCount += 1;
-  if (frameCount % 3 === 0 && pointerX >= 0) {
+  if (frameCount % 3 === 0) {
     const hit = document.elementFromPoint(pointerX, pointerY);
     overCard = !!(hit && hit.closest(".card"));
   }
   const hoverTarget = overCard ? 0.2 : 1;
   hoverEase += (hoverTarget - hoverEase) * Math.min(1, 0.08 * k);
-
-  if (!dragging && !reduce.matches) {
+  const focused = wall.contains(document.activeElement);
+  if (!dragging && !focused && !reduce.matches) {
     if (introDone) rotTarget += 0.3 * hoverEase * k;
     else rotTarget += 0.3 * (0.5 + 0.5 * expansion) * clamp((78 - rotTarget) / 20, 0, 1) * hoverEase * k;
   }
-
   if (reduce.matches) {
     rot.x = rotTarget;
     rot.v = 0;
+  } else spring(rot, rotTarget, 150, 27, 1, step);
+
+  if (!fine.matches || reduce.matches) {
+    parallax.x.x = 0;
+    parallax.y.x = 0;
+    parallax.x.v = 0;
+    parallax.y.v = 0;
   } else {
-    spring(rot, rotTarget, 150, 27, 1, step);
+    spring(parallax.x, pointerNX, 40, 18, 1, step);
+    spring(parallax.y, pointerNY, 40, 18, 1, step);
+  }
+  document.querySelectorAll("[data-depth]").forEach((el) => {
+    const depth = Number(el.dataset.depth);
+    el.style.transform = `translate(${-parallax.x.x * depth}px, ${-parallax.y.x * depth * 0.5}px)`;
+  });
+
+  if (preview.classList.contains("on")) {
+    const spot = previewSpot(pointerX, pointerY);
+    if (reduce.matches) {
+      previewPos.x.x = spot.x;
+      previewPos.y.x = spot.y;
+    } else {
+      spring(previewPos.x, spot.x, 260, 28, 0.6, step);
+      spring(previewPos.y, spot.y, 260, 28, 0.6, step);
+    }
+    preview.style.transform = `translate(${previewPos.x.x}px, ${previewPos.y.x}px)`;
   }
 
+  fitClip();
   layout();
-  document.documentElement.dataset.phase = introDone ? "open" : "forming";
   requestAnimationFrame(tick);
 }
 
+function fitClip() {
+  if (!frame.classList.contains("is-open")) return;
+  const rect = frame.getBoundingClientRect();
+  if (rect.width < 2) return;
+  frame.style.setProperty("--ft", `${-rect.top}px`);
+  frame.style.setProperty("--fl", `${-rect.left}px`);
+  frame.style.setProperty("--fr", `${-(innerWidth - rect.right)}px`);
+  frame.style.setProperty("--fb", `${-(innerHeight - rect.bottom)}px`);
+}
+
 function layout() {
-  const e = expansion;
-  const tilt = -22 * (1 - e);
-  const radius = 460 + 1340 * e;
+  const spread = expansion;
+  const tilt = -22 * (1 - spread);
+  const radius = 460 + 1340 * spread;
   const tiltRad = (tilt * Math.PI) / 180;
-  const anchorY = -radius * Math.sin(tiltRad) + 460 * Math.sin((-22 * Math.PI) / 180) * (1 - e);
-  const perspective = 1000 + (760 - 1000) * e;
-  const roll = -20 * (1 - e);
-  const cardScale = 0.52 + 1.78 * e * e;
+  const anchorY = -radius * Math.sin(tiltRad) + 460 * Math.sin((-22 * Math.PI) / 180) * (1 - spread);
+  const perspective = 1000 + (760 - 1000) * spread;
+  const roll = -20 * (1 - spread);
+  const cardScale = 0.52 + 1.78 * spread * spread;
   const phone = innerWidth <= 820;
   const wallScale = phone ? 0.8 : innerHeight <= 760 ? 0.9 : 1.1;
   const fit = Math.min(1.05, (innerWidth - 32) / 1240, (0.66 * innerHeight) / 800) / wallScale;
-  const introScale = fit + (1 - fit) * e;
-  const A = wallScale * introScale;
-  const introOff = 0.44 * innerHeight - innerHeight / 2;
-  const introOffset = introOff * (1 - e) + anchorY * A;
-  const introX = 160 * Math.sin((roll * Math.PI) / 180) * A;
+  const introScale = fit + (1 - fit) * spread;
+  const depth = wallScale * introScale;
+  const rect = frame.getBoundingClientRect();
+  const center = rect.height > 0 ? rect.top + rect.height / 2 : innerHeight / 2;
+  const introOff = 0.44 * innerHeight - center;
+  const introOffset = introOff * (1 - spread) + anchorY * depth;
+  const introX = 160 * Math.sin((roll * Math.PI) / 180) * depth;
 
-  lens.style.perspective = `${perspective * A}px`;
-  lens.style.perspectiveOrigin = `50% calc(50% + ${introOff * (1 - e)}px)`;
-  ring.style.transform = `translate3d(${introX}px, ${introOffset}px, 0) rotateZ(${roll}deg) rotateX(${tilt}deg) scale3d(${A}, ${A}, ${A})`;
+  lens.style.perspective = `${perspective * depth}px`;
+  lens.style.perspectiveOrigin = `50% calc(50% + ${introOff * (1 - spread)}px)`;
+  ring.style.transform = `translate3d(${introX}px, ${introOffset}px, 0) rotateZ(${roll}deg) rotateX(${tilt}deg) scale3d(${depth}, ${depth}, ${depth})`;
 
   const spin = introDone ? rot.x : 0;
   for (let slot = 0; slot < N; slot += 1) {
@@ -337,13 +689,13 @@ function layout() {
     if (card.shown !== siteAt) mountSite(card, siteAt);
     const angle = slotAngle(slot, rot.x);
     const placed = placeCard(angle, formation, radius);
-    const hidden =
-      placed.z * Math.cos(tiltRad) >= perspective - 70 || (introDone && Math.abs(angle) > 96);
+    const hidden = placed.z * Math.cos(tiltRad) >= perspective - 70 || (introDone && Math.abs(angle) > 96);
     card.el.style.opacity = String(placed.appear);
     card.el.style.visibility = hidden ? "hidden" : "visible";
     card.el.style.pointerEvents = hidden ? "none" : "auto";
     card.el.style.transform = `translate3d(${placed.x}px, 0, ${placed.z}px) rotateY(${placed.yaw}deg) scale(${cardScale})`;
     card.face.classList.toggle("flip", placed.z > (radius * radius) / perspective);
+    card.el.classList.toggle("is-dim", !!focusWorld && card.site.world !== focusWorld);
     if (hidden) {
       card.targetRx = 0;
       card.targetRy = 0;
@@ -352,6 +704,79 @@ function layout() {
     follow(card);
     syncVideo(card, angle);
   }
+}
+
+function makeCard(slot) {
+  const site = SITES[siteIndex(slot, 0)];
+  const world = WORLDS[site.world];
+  const width = Math.round(160 * (site.w / site.h));
+  const anchor = document.createElement("a");
+  anchor.className = "card";
+  anchor.href = `https://motionsites.ai/?prompt=${site.slug}`;
+  anchor.target = "_blank";
+  anchor.rel = "noopener";
+  anchor.ariaLabel = site.title;
+  anchor.dataset.world = site.world;
+  anchor.style.width = `${width}px`;
+  anchor.style.left = `${-width / 2}px`;
+  anchor.style.setProperty("--world", world.color);
+  anchor.style.setProperty("--on", world.on);
+  anchor.innerHTML = `
+    <div class="tilt">
+      <div class="frame-line"></div>
+      <div class="face">
+        <img alt="" draggable="false" />
+        <video muted loop playsinline preload="none"></video>
+        <span class="shade"></span>
+        <span class="chip"><i></i><span class="num">No. ${String(SITES.indexOf(site) + 1).padStart(2, "0")}</span></span>
+        <span class="label">
+          <span class="kind">${world.label}</span>
+          <span class="title">${site.title}</span>
+          <span class="arrow">↗</span>
+        </span>
+      </div>
+    </div>`;
+  const image = anchor.querySelector("img");
+  const video = anchor.querySelector("video");
+  watchPoster(image, site.poster, true);
+  anchor.addEventListener("click", (event) => {
+    if (performance.now() < blockClickUntil) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  });
+  const card = {
+    el: anchor,
+    tilt: anchor.querySelector(".tilt"),
+    face: anchor.querySelector(".face"),
+    video,
+    site,
+    shown: SITES.indexOf(site),
+    armed: false,
+    targetRx: 0,
+    targetRy: 0,
+    targetTz: 0,
+    rx: { x: 0, v: 0 },
+    ry: { x: 0, v: 0 },
+    tz: { x: 0, v: 0 },
+  };
+  anchor.addEventListener("pointermove", (event) => {
+    if (!fine.matches || reduce.matches) return;
+    const box = card.face.getBoundingClientRect();
+    const x = (event.clientX - box.left) / box.width - 0.5;
+    const y = (event.clientY - box.top) / box.height - 0.5;
+    card.targetRy = 24 * x;
+    card.targetRx = -20 * y;
+    card.targetTz = 45;
+  });
+  anchor.addEventListener("pointerleave", () => {
+    card.targetRx = 0;
+    card.targetRy = 0;
+    card.targetTz = 0;
+  });
+  video.addEventListener("playing", () => video.classList.add("on"));
+  ring.appendChild(anchor);
+  return card;
 }
 
 function mountSite(card, index) {
@@ -369,14 +794,35 @@ function mountSite(card, index) {
   card.el.style.left = `${-width / 2}px`;
   card.el.href = `https://motionsites.ai/?prompt=${site.slug}`;
   card.el.ariaLabel = site.title;
+  card.el.dataset.world = site.world;
   card.el.style.setProperty("--world", world.color);
   card.el.style.setProperty("--on", world.on);
   card.el.querySelector(".title").textContent = site.title;
-  card.el.querySelector(".world").textContent = world.label;
+  card.el.querySelector(".kind").textContent = world.label;
   card.el.querySelector(".num").textContent = `No. ${String(index + 1).padStart(2, "0")}`;
   const image = card.el.querySelector("img");
   image.removeAttribute("data-fallback");
-  watchPoster(image, site.poster);
+  watchPoster(image, site.poster, false);
+}
+
+function watchPoster(image, source, count) {
+  let settled = false;
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    if (count) loaded += 1;
+  };
+  image.addEventListener("load", finish);
+  image.addEventListener("error", () => {
+    if (!image.dataset.fallback) {
+      image.dataset.fallback = "1";
+      image.src = source;
+      return;
+    }
+    finish();
+  });
+  image.src = proxied(source, 720);
+  if (image.complete && image.naturalWidth > 0) finish();
 }
 
 function follow(card) {
@@ -395,6 +841,7 @@ function follow(card) {
 
 function syncVideo(card, angle) {
   const play =
+    current === "home" &&
     formation > 0.5 &&
     Math.abs(angle) <= 78 &&
     document.visibilityState === "visible" &&
@@ -409,6 +856,60 @@ function syncVideo(card, angle) {
     card.video.load();
   }
   card.video.play().catch(() => {});
+}
+
+function paintOdo(value) {
+  const n = clamp(value, 0, 100);
+  const text = String(n).padStart(3, "0");
+  digits.forEach((dig, index) => {
+    const digit = Number(text[index]);
+    dig.firstElementChild.style.transform = `translateY(${-digit}em)`;
+    const hide = (index === 0 && n < 100) || (index === 1 && n < 10);
+    dig.hidden = hide;
+  });
+  odo.setAttribute("aria-valuenow", String(n));
+}
+
+function addPetals(parent, items, colorAt) {
+  items.forEach((item, index) => {
+    const [left, top, width, duration, delay] = item;
+    const petal = document.createElement("i");
+    petal.style.left = `${left}%`;
+    petal.style.top = `${top}%`;
+    petal.style.width = `${width}px`;
+    petal.style.height = `${width * 0.62}px`;
+    petal.style.setProperty("--petal", colorAt(index));
+    petal.style.animationDuration = `${duration}s`;
+    petal.style.animationDelay = `${delay}s`;
+    if (index % 3 === 0) petal.classList.add("flip");
+    parent.appendChild(petal);
+  });
+}
+
+function addMotes(parent) {
+  MOTES.forEach(([left, top, size, duration, delay]) => {
+    const mote = document.createElement("i");
+    mote.style.left = `${left}%`;
+    mote.style.top = `${top}%`;
+    mote.style.width = `${size}px`;
+    mote.style.height = `${size}px`;
+    mote.style.animationDuration = `${duration}s`;
+    mote.style.animationDelay = `${delay}s`;
+    parent.appendChild(mote);
+  });
+}
+
+function loadStill(image) {
+  image.addEventListener("error", () => {
+    if (image.dataset.fallback) return;
+    image.dataset.fallback = "1";
+    image.src = SEA_STILL;
+  });
+  image.src = proxied(SEA_STILL, 2048);
+}
+
+function proxied(url, width) {
+  return `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(url)}&w=${width}&q=85`;
 }
 
 function siteIndex(slot, rotation) {
