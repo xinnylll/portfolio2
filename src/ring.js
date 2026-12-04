@@ -126,6 +126,11 @@ const previewVideo = document.getElementById("preview-video");
 const previewKicker = document.getElementById("preview-kicker");
 const previewBlurb = document.getElementById("preview-blurb");
 const previewSwatch = document.getElementById("preview-swatch");
+const depthLayers = [...document.querySelectorAll("[data-depth]")].map((layer) => ({
+  layer,
+  depth: Number(layer.dataset.depth),
+}));
+let frameMid = innerHeight / 2;
 
 const digits = [0, 1, 2].map(() => {
   const dig = document.createElement("span");
@@ -157,8 +162,8 @@ addPetals(document.getElementById("petals-build"), BACK, (index) => (index % 2 ?
 addPetals(document.getElementById("petals-build"), FRONT, (index) => FRONT_COLORS[index]);
 addMotes(document.getElementById("motes"));
 
-const cards = Array.from({ length: N }, (_, slot) => makeCard(slot));
 let loaded = 0;
+const cards = Array.from({ length: N }, (_, slot) => makeCard(slot));
 let forced = false;
 let revealed = false;
 let entered = false;
@@ -169,6 +174,7 @@ let formation = 0;
 let expansion = 0;
 let current = "home";
 let focusWorld = "";
+let videoLead = null;
 const started = performance.now();
 let revealAt = 0;
 let rotTarget = 0;
@@ -179,7 +185,6 @@ let pointerX = innerWidth * 0.5;
 let pointerY = innerHeight * 0.42;
 let pointerNX = 0;
 let pointerNY = 0;
-let frameCount = 0;
 let dragging = false;
 let dragMoved = false;
 let dragX = 0;
@@ -321,6 +326,13 @@ window.addEventListener(
   { passive: false },
 );
 
+wall.addEventListener("pointerover", (event) => {
+  overCard = !!event.target.closest(".card");
+});
+wall.addEventListener("pointerout", (event) => {
+  const next = event.relatedTarget;
+  overCard = !!(next && next.closest && wall.contains(next) && next.closest(".card"));
+});
 wall.addEventListener("pointerdown", (event) => {
   if (!introDone) return;
   if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -358,6 +370,8 @@ if (!skipped) {
 reduce.addEventListener("change", () => {
   if (reduce.matches) skip();
 });
+measureFrame();
+window.addEventListener("resize", measureFrame);
 requestAnimationFrame(tick);
 
 function show(view, options = {}) {
@@ -575,7 +589,7 @@ function tick(now) {
 
   if (!skipped && !reduce.matches) {
     if (!formLock) formation = clamp((now - started) / 2600, 0, 1);
-    if (!revealed && formation >= 1 && (loaded >= N || forced)) reveal();
+    if (!revealed && (formation >= 1 || forced)) reveal();
     if (revealed) {
       const u = clamp((now - revealAt) / 1900, 0, 1);
       expansion = easeExpand(u);
@@ -600,11 +614,6 @@ function tick(now) {
     paintOdo(Math.round(shownPct));
   }
 
-  frameCount += 1;
-  if (frameCount % 3 === 0) {
-    const hit = document.elementFromPoint(pointerX, pointerY);
-    overCard = !!(hit && hit.closest(".card"));
-  }
   const hoverTarget = overCard ? 0.2 : 1;
   hoverEase += (hoverTarget - hoverEase) * Math.min(1, 0.08 * k);
   const focused = wall.contains(document.activeElement);
@@ -626,10 +635,11 @@ function tick(now) {
     spring(parallax.x, pointerNX, 40, 18, 1, step);
     spring(parallax.y, pointerNY, 40, 18, 1, step);
   }
-  document.querySelectorAll("[data-depth]").forEach((el) => {
-    const depth = Number(el.dataset.depth);
-    el.style.transform = `translate(${-parallax.x.x * depth}px, ${-parallax.y.x * depth * 0.5}px)`;
-  });
+  const shiftX = -parallax.x.x;
+  const shiftY = -parallax.y.x * 0.5;
+  for (const { layer, depth } of depthLayers) {
+    layer.style.transform = `translate(${shiftX * depth}px, ${shiftY * depth}px)`;
+  }
 
   if (preview.classList.contains("on")) {
     const spot = previewSpot(pointerX, pointerY);
@@ -646,6 +656,11 @@ function tick(now) {
   fitClip();
   layout();
   requestAnimationFrame(tick);
+}
+
+function measureFrame() {
+  const rect = frame.getBoundingClientRect();
+  frameMid = rect.height > 0 ? rect.top + rect.height / 2 : innerHeight / 2;
 }
 
 function fitClip() {
@@ -672,9 +687,7 @@ function layout() {
   const fit = Math.min(1.05, (innerWidth - 32) / 1240, (0.66 * innerHeight) / 800) / wallScale;
   const introScale = fit + (1 - fit) * spread;
   const depth = wallScale * introScale;
-  const rect = frame.getBoundingClientRect();
-  const center = rect.height > 0 ? rect.top + rect.height / 2 : innerHeight / 2;
-  const introOff = 0.44 * innerHeight - center;
+  const introOff = 0.44 * innerHeight - frameMid;
   const introOffset = introOff * (1 - spread) + anchorY * depth;
   const introX = 160 * Math.sin((roll * Math.PI) / 180) * depth;
 
@@ -683,11 +696,14 @@ function layout() {
   ring.style.transform = `translate3d(${introX}px, ${introOffset}px, 0) rotateZ(${roll}deg) rotateX(${tilt}deg) scale3d(${depth}, ${depth}, ${depth})`;
 
   const spin = introDone ? rot.x : 0;
+  let lead = null;
+  let leadGap = 99;
   for (let slot = 0; slot < N; slot += 1) {
     const card = cards[slot];
     const siteAt = siteIndex(slot, spin);
     if (card.shown !== siteAt) mountSite(card, siteAt);
     const angle = slotAngle(slot, rot.x);
+    card.angle = angle;
     const placed = placeCard(angle, formation, radius);
     const hidden = placed.z * Math.cos(tiltRad) >= perspective - 70 || (introDone && Math.abs(angle) > 96);
     card.el.style.opacity = String(placed.appear);
@@ -702,8 +718,18 @@ function layout() {
       card.targetTz = 0;
     }
     follow(card);
-    syncVideo(card, angle);
+    const gap = Math.abs(angle);
+    if (!hidden && gap < leadGap) {
+      lead = card;
+      leadGap = gap;
+    }
   }
+  const canPlay = introDone && current === "home" && !reduce.matches && document.visibilityState === "visible";
+  if (!canPlay || !lead) videoLead = null;
+  else if (videoLead !== lead && (!videoLead || videoLead.el.style.visibility === "hidden" || Math.abs(videoLead.angle) > 50)) {
+    videoLead = leadGap <= 36 ? lead : null;
+  }
+  for (const card of cards) syncVideo(card, card === videoLead);
 }
 
 function makeCard(slot) {
@@ -785,6 +811,7 @@ function mountSite(card, index) {
   card.shown = index;
   card.site = site;
   card.armed = false;
+  card.wants = false;
   card.video.pause();
   card.video.classList.remove("on");
   card.video.removeAttribute("src");
@@ -836,30 +863,45 @@ function follow(card) {
     spring(card.ry, card.targetRy, 180, 24, 1, step);
     spring(card.tz, card.targetTz, 180, 24, 1, step);
   }
+  const idle =
+    Math.abs(card.rx.x) < 0.08 &&
+    Math.abs(card.ry.x) < 0.08 &&
+    Math.abs(card.tz.x) < 0.08 &&
+    card.targetRx === 0 &&
+    card.targetRy === 0 &&
+    card.targetTz === 0;
+  if (idle) {
+    if (card.tilted) {
+      card.tilt.style.transform = "";
+      card.tilted = false;
+    }
+    return;
+  }
+  card.tilted = true;
   card.tilt.style.transform = `rotateX(${card.rx.x}deg) rotateY(${card.ry.x}deg) translateZ(${card.tz.x}px)`;
 }
 
-function syncVideo(card, angle) {
-  const play =
-    current === "home" &&
-    formation > 0.5 &&
-    Math.abs(angle) <= 78 &&
-    document.visibilityState === "visible" &&
-    !reduce.matches;
+function syncVideo(card, play) {
+  if (card.wants === play) return;
+  card.wants = play;
   if (!play) {
-    if (!card.video.paused) card.video.pause();
+    if (!card.armed) return;
+    card.video.pause();
+    card.video.removeAttribute("src");
+    card.video.load();
+    card.video.classList.remove("on");
+    card.armed = false;
     return;
   }
-  if (!card.armed) {
-    card.armed = true;
-    card.video.src = card.site.video;
-    card.video.load();
-  }
+  card.armed = true;
+  card.video.src = card.site.video;
   card.video.play().catch(() => {});
 }
 
 function paintOdo(value) {
   const n = clamp(value, 0, 100);
+  if (n === paintOdo.shown) return;
+  paintOdo.shown = n;
   const text = String(n).padStart(3, "0");
   digits.forEach((dig, index) => {
     const digit = Number(text[index]);
